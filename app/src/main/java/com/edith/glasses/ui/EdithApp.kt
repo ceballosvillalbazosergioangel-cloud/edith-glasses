@@ -1065,9 +1065,10 @@ private fun LiveViewScreen(innerPadding: PaddingValues) {
                                 status = "Bluetooth no conectó (${ble.lastError ?: "sin detalle"}). Probando Wi-Fi Direct directo…"
                             }
                             // 2) Wi-Fi Direct con la IP reportada por BLE (o sondeo como respaldo).
-                            connected = link.connect(knownIp = ip) { label ->
-                                scope.launch { status = label }
-                            }
+                            connected = link.connect(
+                                onStatus = { label -> scope.launch { status = label } },
+                                knownIp = ip
+                            )
                             busy = false
                         }
                     }
