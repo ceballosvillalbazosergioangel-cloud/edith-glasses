@@ -1,0 +1,44 @@
+name: Extract v4
+on:
+  workflow_dispatch:
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Unzip to root
+        run: |
+          ls -la
+          unzip -o edith-glasses-app.zip -d /tmp/unzipped
+          ls -R /tmp/unzipped | head -n 200
+          if [ -d "/tmp/unzipped/edith-glasses-app" ]; then
+            SRC="/tmp/unzipped/edith-glasses-app"
+          else
+            COUNT=$(find /tmp/unzipped -mindepth 1 -maxdepth 1 | wc -l)
+            if [ "$COUNT" -eq 1 ] && [ -d "$(find /tmp/unzipped -mindepth 1 -maxdepth 1)" ]; then
+              SRC="$(find /tmp/unzipped -mindepth 1 -maxdepth 1)"
+            else
+              SRC="/tmp/unzipped"
+            fi
+          fi
+          echo "SRC=$SRC"
+          ls -la "$SRC"
+          cp -a "$SRC"/. .
+          rm -f edith-glasses-app.zip
+          ls -la
+          ls -la app || true
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "v4: BLE standalone connectivity via vendor SDK"
+            git push
+          fi
